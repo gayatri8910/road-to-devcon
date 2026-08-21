@@ -52,6 +52,13 @@ async function main() {
 
   console.log("");
   console.log("========================================");
+  const receipt = await rpc("eth_getTransactionReceipt", [tx.hash]);
+
+  console.log("");
+  console.log("TRANSACTION RECEIPT");
+  console.log("Status      :", receipt.status);
+  console.log("Gas Used    :", parseInt(receipt.gasUsed, 16));
+  console.log("Log Count   :", receipt.logs.length);
 }
 
 main().catch((error) => {
