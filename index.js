@@ -27,29 +27,29 @@ async function rpc(method, params = []) {
 }
 
 async function main() {
-  const latestBlock = await rpc("eth_blockNumber");
-  const block = await rpc("eth_getBlockByNumber", [latestBlock, true]);
+  const latestBlockNumber = await rpc("eth_blockNumber");
 
-  const timestamp = parseInt(block.timestamp, 16);
-  const date = new Date(timestamp * 1000);
-
-  console.log("");
-  console.log("========================================");
-  console.log("        ETHEREUM BLOCK READER");
-  console.log("========================================");
-  console.log("");
-  console.log("Block Number :", parseInt(block.number, 16));
-  console.log("Block Hash   :", block.hash);
-  console.log("Timestamp    :", date.toISOString());
-  console.log("Transactions :", block.transactions.length);
-  console.log("Gas Used     :", parseInt(block.gasUsed, 16));
-  console.log("Gas Limit    :", parseInt(block.gasLimit, 16));
-  console.log(
-    "Base Fee     :",
-    block.baseFeePerGas
-      ? parseInt(block.baseFeePerGas, 16)
-      : "N/A"
+  const block = await rpc(
+    "eth_getBlockByNumber",
+    [latestBlockNumber, true]
   );
+
+  console.log("");
+  console.log("========================================");
+  console.log("       FIRST TRANSACTION");
+  console.log("========================================");
+  console.log("");
+
+  const tx = block.transactions[0];
+
+  console.log("Hash       :", tx.hash);
+  console.log("From       :", tx.from);
+  console.log("To         :", tx.to);
+  console.log("Value (hex):", tx.value);
+  console.log("Gas        :", tx.gas);
+  console.log("Gas Price  :", tx.gasPrice);
+  console.log("Input Data :", tx.input);
+
   console.log("");
   console.log("========================================");
 }
