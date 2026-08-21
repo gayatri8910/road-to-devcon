@@ -96,16 +96,57 @@ if (!tx) {
   decimals: 8,
 },
   };
+  async function getTokenMetadata(address) {
+    const symbolData = await rpc("eth_call", [
+      {
+        to: address,
+        data: "0x95d89b41",
+      },
+      "latest",
+    ]);
+
+    const decimalsData = await rpc("eth_call", [
+      {
+        to: address,
+        data: "0x313ce567",
+      },
+      "latest",
+    ]);
+
+    let symbol = address;
+    let decimals = 0;
+
+    if (symbolData && symbolData !== "0x") {
+      const hex = symbolData.slice(2);
+      const length = parseInt(hex.slice(64, 128), 16);
+      const bytes = hex.slice(128, 128 + length * 2);
+      symbol = Buffer.from(bytes, "hex").toString("utf8");
+    }
+
+    if (decimalsData && decimalsData !== "0x") {
+      decimals = parseInt(decimalsData, 16);
+    }
+
+    return { symbol, decimals };
+  }
   const transferTopic =
     "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 
-  receipt.logs.forEach((log, index) => {
+    let index = 0;
+
+for (const log of receipt.logs) {
+  index++;
     if (log.topics[0] === transferTopic && log.topics.length >= 3) {
       const from = "0x" + log.topics[1].slice(26);
       const to = "0x" + log.topics[2].slice(26);
 const rawAmount = BigInt(log.data);
-const token = tokens[log.address.toLowerCase()];
 
+let token = tokens[log.address.toLowerCase()];
+
+if (!token) {
+  token = await getTokenMetadata(log.address);
+  tokens[log.address.toLowerCase()] = token;
+}
 let amount = rawAmount.toString();
 
 if (token) {
@@ -113,13 +154,13 @@ if (token) {
 }
 
       console.log("");
-      console.log(`Transfer ${index + 1}`);
+      console.log(`Transfer ${index }`);
       console.log("Token :",token ? token.symbol : log.address);
       console.log("From  :", from);
       console.log("To    :", to);
       console.log("Amount:",  amount, token ? token.symbol : "");
     }
-  });
+  }
   console.log("");
   console.log("TRANSACTION STORY");
   console.log("=================");
