@@ -65,6 +65,16 @@ async function main() {
   console.log("");
   console.log("DECODED EVENTS");
 
+    const tokens = {
+    "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": {
+      symbol: "WETH",
+      decimals: 18,
+    },
+    "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": {
+      symbol: "USDC",
+      decimals: 6,
+    },
+  };
   const transferTopic =
     "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 
@@ -72,14 +82,21 @@ async function main() {
     if (log.topics[0] === transferTopic && log.topics.length >= 3) {
       const from = "0x" + log.topics[1].slice(26);
       const to = "0x" + log.topics[2].slice(26);
-      const amount = BigInt(log.data);
+const rawAmount = BigInt(log.data);
+const token = tokens[log.address.toLowerCase()];
+
+let amount = rawAmount.toString();
+
+if (token) {
+  amount = Number(rawAmount) / 10 ** token.decimals;
+}
 
       console.log("");
       console.log(`Transfer ${index + 1}`);
-      console.log("Token :", log.address);
+      console.log("Token :",token ? token.symbol : log.address);
       console.log("From  :", from);
       console.log("To    :", to);
-      console.log("Amount:", amount.toString());
+      console.log("Amount:",  amount, token ? token.symbol : "");
     }
   });
 }
