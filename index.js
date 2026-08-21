@@ -59,6 +59,29 @@ async function main() {
   console.log("Status      :", receipt.status);
   console.log("Gas Used    :", parseInt(receipt.gasUsed, 16));
   console.log("Log Count   :", receipt.logs.length);
+    if (receipt.logs.length === 0) {
+    console.log("No event logs - simple ETH transfer.");
+  }
+  console.log("");
+  console.log("DECODED EVENTS");
+
+  const transferTopic =
+    "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+
+  receipt.logs.slice(0, 5).forEach((log, index) => {
+    if (log.topics[0] === transferTopic && log.topics.length >= 3) {
+      const from = "0x" + log.topics[1].slice(26);
+      const to = "0x" + log.topics[2].slice(26);
+      const amount = BigInt(log.data);
+
+      console.log("");
+      console.log(`Transfer ${index + 1}`);
+      console.log("Token :", log.address);
+      console.log("From  :", from);
+      console.log("To    :", to);
+      console.log("Amount:", amount.toString());
+    }
+  });
 }
 
 main().catch((error) => {
