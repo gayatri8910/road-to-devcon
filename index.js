@@ -4,6 +4,7 @@ const apiKey = process.env.ALCHEMY_API_KEY;
 const rpcUrl = `https://eth-mainnet.g.alchemy.com/v2/${apiKey}`;
 
 async function rpc(method, params = []) {
+  console.log("RPC:", method);
   const response = await fetch(rpcUrl, {
     method: "POST",
     headers: {
@@ -78,7 +79,7 @@ async function main() {
   const transferTopic =
     "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 
-  receipt.logs.slice(0, 5).forEach((log, index) => {
+  receipt.logs.forEach((log, index) => {
     if (log.topics[0] === transferTopic && log.topics.length >= 3) {
       const from = "0x" + log.topics[1].slice(26);
       const to = "0x" + log.topics[2].slice(26);
@@ -105,7 +106,7 @@ if (token) {
 
   const transfers = [];
 
-  receipt.logs.slice(0, 5).forEach((log) => {
+  receipt.logs.forEach((log) => {
     if (log.topics[0] === transferTopic && log.topics.length >= 3) {
       const from = "0x" + log.topics[1].slice(26);
       const to = "0x" + log.topics[2].slice(26);
