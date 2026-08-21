@@ -41,7 +41,20 @@ async function main() {
   console.log("========================================");
   console.log("");
 
-  const tx = block.transactions[0];
+  let tx = null;
+
+for (const candidate of block.transactions) {
+  const receipt = await rpc("eth_getTransactionReceipt", [candidate.hash]);
+
+  if (receipt.logs && receipt.logs.length > 0) {
+    tx = candidate;
+    break;
+  }
+}
+
+if (!tx) {
+  throw new Error("No transaction with event logs found in this block.");
+}
 
   console.log("Hash       :", tx.hash);
   console.log("From       :", tx.from);
@@ -74,7 +87,14 @@ async function main() {
     "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": {
       symbol: "USDC",
       decimals: 6,
-    },
+    },"0xdac17f958d2ee523a2206206994597c13d831ec7": {
+  symbol: "USDT",
+  decimals: 6,
+},
+"0x2260fac5e5542a773aa44fbcfedf7c193bc2c599": {
+  symbol: "WBTC",
+  decimals: 8,
+},
   };
   const transferTopic =
     "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
