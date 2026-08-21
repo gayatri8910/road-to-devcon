@@ -99,6 +99,43 @@ if (token) {
       console.log("Amount:",  amount, token ? token.symbol : "");
     }
   });
+  console.log("");
+  console.log("TRANSACTION STORY");
+  console.log("=================");
+
+  const transfers = [];
+
+  receipt.logs.slice(0, 5).forEach((log) => {
+    if (log.topics[0] === transferTopic && log.topics.length >= 3) {
+      const from = "0x" + log.topics[1].slice(26);
+      const to = "0x" + log.topics[2].slice(26);
+
+      const rawAmount = BigInt(log.data);
+      const token = tokens[log.address.toLowerCase()];
+
+      let amount = rawAmount.toString();
+
+      if (token) {
+        amount = Number(rawAmount) / 10 ** token.decimals;
+      }
+
+      transfers.push({
+        from,
+        to,
+        token: token ? token.symbol : log.address,
+        amount,
+      });
+    }
+  });
+
+  console.log("Transfers detected:", transfers.length);
+
+  for (const transfer of transfers) {
+    console.log("");
+    console.log(
+      `${transfer.from} sent ${transfer.amount} ${transfer.token} to ${transfer.to}`
+    );
+  }
 }
 
 main().catch((error) => {
