@@ -28,6 +28,21 @@ async function rpc(method, params = []) {
 }
 
 async function main() {
+const inputHash = process.argv[2];
+
+let tx;
+let receipt;
+
+if (inputHash) {
+  console.log("Using provided transaction hash...");
+
+  tx = await rpc("eth_getTransactionByHash", [inputHash]);
+  receipt = await rpc("eth_getTransactionReceipt", [inputHash]);
+
+  if (!tx) {
+    throw new Error("Transaction not found.");
+  }
+} else {
   const latestBlockNumber = await rpc("eth_blockNumber");
 
   const block = await rpc(
@@ -35,13 +50,14 @@ async function main() {
     [latestBlockNumber, true]
   );
 
+
   console.log("");
   console.log("========================================");
   console.log("       FIRST TRANSACTION");
   console.log("========================================");
   console.log("");
 
-  let tx = null;
+  tx = null;
 
 for (const candidate of block.transactions) {
   const receipt = await rpc("eth_getTransactionReceipt", [candidate.hash]);
@@ -55,6 +71,7 @@ for (const candidate of block.transactions) {
 if (!tx) {
   throw new Error("No transaction with event logs found in this block.");
 }
+}
 
   console.log("Hash       :", tx.hash);
   console.log("From       :", tx.from);
@@ -66,7 +83,7 @@ if (!tx) {
 
   console.log("");
   console.log("========================================");
-  const receipt = await rpc("eth_getTransactionReceipt", [tx.hash]);
+   receipt = await rpc("eth_getTransactionReceipt", [tx.hash]);
 
   console.log("");
   console.log("TRANSACTION RECEIPT");
@@ -172,7 +189,7 @@ if (token) {
       const from = "0x" + log.topics[1].slice(26);
       const to = "0x" + log.topics[2].slice(26);
 
-      const rawAmount = BigInt(log.data);
+         const rawAmount = BigInt(log.data || "0x0");
       const token = tokens[log.address.toLowerCase()];
 
       let amount = rawAmount.toString();
