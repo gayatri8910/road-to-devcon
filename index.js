@@ -27,6 +27,11 @@ async function rpc(method, params = []) {
   return data.result;
 }
 
+function shortAddress(address) {
+  if (!address) return "Unknown";
+  return `${address.slice(0, 6)}...${address.slice(-4)}`;
+}
+
 async function main() {
 const inputHash = process.argv[2];
 
@@ -212,7 +217,7 @@ if (token) {
   for (const transfer of transfers) {
     console.log("");
     console.log(
-      `${transfer.from} sent ${transfer.amount} ${transfer.token} to ${transfer.to}`
+  `${shortAddress(transfer.from)} sent ${transfer.amount} ${transfer.token} to ${shortAddress(transfer.to)}`
     );
   }
 }
